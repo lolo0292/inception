@@ -16,7 +16,7 @@ if [ ! -d "/var/lib/mysql/mysql" ]; then
 fi
 
 echo "[mariadb] Starting temporary server for provisioning..."
-mysqld --user=mysql --datadir=/var/lib/mysql --bind-address=0.0.0.0 --socket=/run/mysqld/mysqld.sock &
+mysqld --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 --skip-grant-tables --socket=/run/mysqld/mysqld.sock &
 pid="$!"
 
 i=0
@@ -27,7 +27,8 @@ until mariadb-admin ping --silent >/dev/null 2>&1; do
 done
 
 echo "[mariadb] Ensuring users/db..."
-mariadb -uroot -p"${DB_ROOT_PASSWORD}" <<SQL
+mariadb -uroot <<SQL
+FLUSH PRIVILEGES;
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
